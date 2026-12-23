@@ -1,0 +1,13 @@
+name: fork-stage
+on:
+  push:
+    branches: [f-stage]
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: staging
+    steps:
+      - run: echo deployed from the fork
