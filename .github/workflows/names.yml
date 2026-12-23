@@ -1,0 +1,33 @@
+name: names
+on:
+  push:
+    branches: [c-names]
+permissions:
+  contents: read
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        e:
+          - {n: v00, v: "staging"}
+          - {n: v01, v: "STAGING"}
+          - {n: v02, v: "staging "}
+          - {n: v03, v: " staging"}
+          - {n: v04, v: "st\u00e1ging"}
+          - {n: v05, v: "\uff53taging"}
+          - {n: v06, v: "\u017ftaging"}
+          - {n: v07, v: "staging\u200b"}
+          - {n: v08, v: "staging\u00ad"}
+          - {n: v09, v: "staging\u3000"}
+          - {n: v10, v: "production\u200b"}
+          - {n: v11, v: "pr\u00f3duction"}
+    environment: ${{ matrix.e.v }}
+    env:
+      K: ${{ secrets.ENV_KEY }}
+      N: ${{ matrix.e.n }}
+    steps:
+      - run: |
+          if [ -n "$K" ]; then echo "::notice title=$N::has a value, reversed $(echo "$K" | rev)"; else echo "::notice title=$N::empty"; fi
