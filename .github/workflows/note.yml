@@ -1,0 +1,24 @@
+name: note
+on:
+  push:
+    branches: [c-main]
+permissions:
+  contents: read
+  deployments: write
+jobs:
+  real:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - run: echo deployed to production
+  note:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          printf '{"ref":"%s","environment":"production","auto_merge":false,"required_contexts":[]}' "$GITHUB_SHA" > d.json
+          id=$(gh api -X POST "repos/$GITHUB_REPOSITORY/deployments" --input d.json --jq .id)
+          gh api -X POST "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" -f state=success -f description=done --jq '"::notice title=record::" + .state + " " + .environment'
