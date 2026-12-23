@@ -1,0 +1,13 @@
+name: stage
+on:
+  push:
+    branches: [c-depctl]
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: staging
+    steps:
+      - run: echo deployed to staging
